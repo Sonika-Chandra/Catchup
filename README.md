@@ -100,7 +100,8 @@ npm run dev              # open http://localhost:5173
 npm run build
 firebase deploy --only hosting
 ```
-Then set the extension popup's "CatchUp address" to your `.web.app` URL.
+Catchup website URL(firebase deployed): https://my-react-app-634ed.web.app
+
 
 ## Project structure
 
