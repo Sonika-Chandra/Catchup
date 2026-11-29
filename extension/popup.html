@@ -1,0 +1,41 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      body { font-family: system-ui, sans-serif; width: 300px; padding: 14px; margin: 0; color: #1b1c20; }
+      h1 { font-size: 16px; margin: 0 0 4px; }
+      p { font-size: 12px; color: #6b6f78; margin: 0 0 10px; line-height: 1.4; }
+      fieldset { border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 10px; margin: 0 0 10px; }
+      legend { font-size: 12px; color: #6b6f78; padding: 0 4px; }
+      fieldset label { display: flex; gap: 6px; font-size: 13px; padding: 3px 0; align-items: flex-start; }
+      button { width: 100%; padding: 10px; border: 0; border-radius: 8px; background: #1f7a5a; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; }
+      button:disabled { opacity: .5; }
+      .small { font-size: 12px; display: block; margin-top: 12px; color: #6b6f78; }
+      input[type="url"], input:not([type]) { width: 100%; box-sizing: border-box; padding: 6px 8px; margin-top: 4px; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 12px; }
+      #status { margin-top: 10px; font-size: 13px; line-height: 1.4; }
+      #forget { background: none; color: #6b6f78; font-size: 12px; font-weight: 400; padding: 6px 0 0; width: auto; text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <h1>CatchUp</h1>
+    <p>Reads only messages already loaded in the chat you have open. Never sends, clicks or types anything.</p>
+
+    <fieldset>
+      <legend>Start from</legend>
+      <label><input type="radio" name="mode" value="auto" checked /> Smart: unread marker, else my last catch-up</label>
+      <label><input type="radio" name="mode" value="unread" /> The "unread messages" marker</label>
+      <label><input type="radio" name="mode" value="since" /> My last catch-up</label>
+      <label><input type="radio" name="mode" value="all" /> Everything loaded</label>
+    </fieldset>
+
+    <button id="send">Catch up on this chat</button>
+    <div id="status"></div>
+
+    <label class="small">CatchUp address
+      <input id="url" />
+    </label>
+    <button id="forget">Forget where I left off in every chat</button>
+    <script src="popup.js"></script>
+  </body>
+</html>

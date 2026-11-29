@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CatchUp — private group-chat digest</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💬</text></svg>" />
+  </head>
+  <body>
+    <!-- ============ Top bar ============ -->
+    <header class="topbar">
+      <div class="logo"><span class="logo-mark">C</span> CatchUp</div>
+      <p class="topbar-tag">Your group chats, caught up privately on your laptop</p>
+      <div class="topbar-pills">
+        <span class="pill">🔒 Raw chats never leave this device</span>
+        <span id="modelStatus" class="pill muted-pill">Gemini Nano · not loaded</span>
+        <button id="helpBtn" class="help-btn">Take the tour</button>
+      </div>
+    </header>
+    <div id="status" class="statusbar" role="status" hidden></div>
+
+    <div class="app">
+      <!-- ============ Sidebar ============ -->
+      <aside class="sidebar">
+        <button id="addChatBtn" class="primary wide">+ Add chat from WhatsApp</button>
+        <input type="file" id="chatFiles" accept=".txt" multiple hidden />
+
+        <p class="side-label">Chats</p>
+        <nav id="chatList" aria-label="Chats"></nav>
+
+        <div class="side-bottom">
+          <button id="guideBtn" class="side-link">📖 Guide and icon meanings</button>
+          <button id="editProfileBtn" class="side-link">👤 <span id="profileName">Set up your profile</span></button>
+          <details id="settingsBox" class="settings">
+            <summary>⚙️ Settings &amp; privacy</summary>
+            <label class="check"><input type="checkbox" id="sinceLast" checked />
+              <span>Only new messages since my last catch-up<small>Saves just a scrambled chat ID and a time</small></span></label>
+            <label class="check"><input type="checkbox" id="strictLocal" />
+              <span>Strict privacy: never use the cloud<small>By default CatchUp uses Gemini Nano on your laptop and falls back to Gemini in the cloud only if Nano isn't available, with names and numbers masked first</small></span></label>
+            <button id="forgetSeenBtn" class="ghost">Forget where I left off</button>
+            <button id="clearBtn" class="ghost danger">Clear everything</button>
+          </details>
+        </div>
+      </aside>
+
+      <!-- ============ Main ============ -->
+      <main class="content">
+        <!-- First-run guide (also used to edit the profile) -->
+        <section id="setup">
+          <div class="hero">
+            <div class="hero-text">
+              <p class="hero-kicker">Back from a busy week?</p>
+              <h1 class="setup-title">Catch up on every group chat in 30 seconds</h1>
+              <p class="setup-sub">See what's asked of you, every deadline on one calendar, and what the group decided. It's all read by AI on your own laptop.</p>
+            </div>
+            <svg class="hero-art" viewBox="0 0 320 180" aria-hidden="true">
+              <rect x="14" y="22" width="130" height="34" rx="14" fill="#fff" opacity=".95"/>
+              <rect x="26" y="34" width="80" height="8" rx="4" fill="#c3fae8"/>
+              <rect x="40" y="66" width="112" height="34" rx="14" fill="#fff" opacity=".85"/>
+              <rect x="52" y="78" width="62" height="8" rx="4" fill="#ffd8a8"/>
+              <rect x="14" y="110" width="140" height="34" rx="14" fill="#fff" opacity=".75"/>
+              <rect x="26" y="122" width="96" height="8" rx="4" fill="#d0bfff"/>
+              <path d="M166 92h34" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>
+              <path d="M196 82l10 10-10 10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="218" y="34" width="92" height="112" rx="16" fill="#fff"/>
+              <rect x="218" y="34" width="92" height="26" rx="16" fill="#ffd43b"/>
+              <rect x="218" y="48" width="92" height="12" fill="#ffd43b"/>
+              <g fill="#e9ecef"><rect x="230" y="70" width="18" height="16" rx="4"/><rect x="255" y="70" width="18" height="16" rx="4"/><rect x="280" y="70" width="18" height="16" rx="4"/><rect x="230" y="94" width="18" height="16" rx="4"/><rect x="280" y="94" width="18" height="16" rx="4"/><rect x="230" y="118" width="18" height="16" rx="4"/><rect x="255" y="118" width="18" height="16" rx="4"/></g>
+              <rect x="255" y="94" width="18" height="16" rx="4" fill="#f76707"/>
+              <rect x="280" y="118" width="18" height="16" rx="4" fill="#7048e8"/>
+            </svg>
+          </div>
+
+          <div class="steps">
+            <article class="step" id="step1">
+              <div class="step-head"><span class="step-num">1</span><h2>Who are you in the chat?</h2></div>
+              <p class="hint">So CatchUp can spot messages about you, even when your name is misspelt ("Sonkia") or shortened ("soni").</p>
+              <label>Your name <input id="pName" placeholder="e.g. Sonika" autocomplete="off" /></label>
+              <label>Nicknames or short forms <input id="pNicknames" placeholder="e.g. Soni, SC" autocomplete="off" /></label>
+              <label>Roles or teams you're in <input id="pRoles" placeholder="e.g. class rep, EL team" autocomplete="off" /></label>
+              <details class="more">
+                <summary>More options</summary>
+                <label>How your own messages appear in exports <input id="pChatName" placeholder="your sender name" autocomplete="off" /></label>
+                <label>Phone number <small>(optional, catches @mentions by number, never saved)</small> <input id="pPhone" autocomplete="off" /></label>
+              </details>
+              <label class="check"><input type="checkbox" id="rememberMe" /> <span>Remember me on this device<small>Name, nicknames and roles only</small></span></label>
+            </article>
+
+            <article class="step" id="step2">
+              <div class="step-head"><span class="step-num">2</span><h2>Add chats from WhatsApp Web</h2></div>
+              <a class="wa-btn" href="https://web.whatsapp.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9"/><path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1"/></svg> Open WhatsApp Web</a>
+              <ol class="mini-steps">
+                <li>Open any group you want to catch up on.</li>
+                <li>Press the green <b>Catch up</b> button in the corner.</li>
+                <li>It appears here. Add as many chats as you like.</li>
+              </ol>
+              <p class="ext-status" data-ext-status></p>
+              <ul id="addedList" class="added"></ul>
+              <details class="fallback">
+                <summary>No extension? Upload an exported chat instead</summary>
+                <label class="dropzone" id="dropzone" for="chatFiles">
+                  <strong>Drop exported .txt files here</strong>
+                  <span>WhatsApp → group → ⋮ → More → Export chat → Without media</span>
+                </label>
+              </details>
+            </article>
+
+            <article class="step" id="step3">
+              <div class="step-head"><span class="step-num">3</span><h2>Catch up</h2></div>
+              <p class="hint">Gemini Nano reads the chat <b>on this laptop</b>. Nothing is uploaded.</p>
+              <button id="analyzeBtn" class="primary big" disabled>Catch up</button>
+              <p id="step3Hint" class="hint small"></p>
+            </article>
+          </div>
+          <button id="backToResults" class="ghost" hidden>← Back to results</button>
+        </section>
+
+        <!-- Results -->
+        <section id="view" hidden>
+          <div class="view-head">
+            <div>
+              <h1 id="viewTitle"></h1>
+              <p id="viewSub" class="view-sub"></p>
+            </div>
+            <button id="analyzeBtn2" class="primary" hidden>Catch up</button>
+          </div>
+
+          <div id="tldr"></div>
+          <div id="statCards" class="stat-cards" role="tablist"></div>
+          <div id="tabBody"></div>
+
+          <section id="draftSection" class="drafts" hidden>
+            <div class="drafts-head">
+              <h3>✍️ Need help replying?</h3>
+              <span class="pill cloud">☁️ uses the cloud</span>
+            </div>
+            <p class="hint">Gemini drafts replies to the open messages aimed at you. Every name and number is masked first, and you see exactly what's sent. On the free tier Google may use it to improve its products.</p>
+            <button id="previewBtn">Preview what will be sent</button>
+            <details id="payloadBox" hidden>
+              <summary>Exact data sent to Gemini</summary>
+              <pre id="payload"></pre>
+            </details>
+            <button id="sendDraftBtn" class="primary" hidden>Send &amp; draft replies</button>
+            <p id="draftStatus" class="hint"></p>
+            <div id="drafts"></div>
+          </section>
+        </section>
+
+        <footer>Built with Firebase AI Logic hybrid inference · CatchUp never sends messages for you</footer>
+      </main>
+    </div>
+    <!-- Add a chat -->
+    <dialog id="addDialog" class="dialog" aria-labelledby="addTitle">
+      <header class="dlg-head">
+        <div><p class="dlg-kicker">Add a chat</p><h2 id="addTitle">Pick it on WhatsApp Web</h2></div>
+        <button class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+      </header>
+      <div class="dlg-body">
+        <a class="wa-btn big" href="https://web.whatsapp.com" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65 -3.8a9 9 0 1 1 3.4 2.9l-5.05 .9"/><path d="M9 10a.5 .5 0 0 0 1 0v-1a.5 .5 0 0 0 -1 0v1a5 5 0 0 0 5 5h1a.5 .5 0 0 0 0 -1h-1a.5 .5 0 0 0 0 1"/></svg> Open WhatsApp Web</a>
+        <div class="how-cards">
+          <div><span class="how-n">1</span><b>Open a group</b><span>The one you want to catch up on</span></div>
+          <div><span class="how-n">2</span><b>Press “Catch up”</b><span>The green button in the corner. It only reads, never sends.</span></div>
+          <div><span class="how-n">3</span><b>Come back here</b><span>The chat appears in your sidebar</span></div>
+        </div>
+        <p class="ext-status" data-ext-status></p>
+        <details class="fallback">
+          <summary>No extension? Upload an exported chat instead</summary>
+          <button id="uploadBtn" class="ghost">Choose exported .txt files</button>
+        </details>
+      </div>
+    </dialog>
+
+    <!-- Guided tour: darkens the page and spotlights one area at a time -->
+    <div id="tour" class="tour" hidden>
+      <div class="tour-hole"></div>
+      <div class="tour-tip" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+        <p class="tour-count"></p>
+        <h3 id="tourTitle"></h3>
+        <p class="tour-text"></p>
+        <div class="tour-actions">
+          <button class="ghost" data-tour="skip">Skip tour</button>
+          <span class="spacer"></span>
+          <button data-tour="back">Back</button>
+          <button class="primary" data-tour="next">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day pop-up (filled by render.js) -->
+    <dialog id="dayDialog" class="dialog" aria-label="What's due"></dialog>
+
+    <!-- How it works -->
+    <dialog id="helpDialog" class="dialog" aria-labelledby="helpTitle">
+      <header class="dlg-head">
+        <div><p class="dlg-kicker">CatchUp in 30 seconds</p><h2 id="helpTitle">How it works</h2></div>
+        <button class="icon-btn" data-close-dialog aria-label="Close">✕</button>
+      </header>
+      <div class="dlg-body help">
+        <ol class="how">
+          <li><b>Tell it who you are.</b> Your name, nicknames and teams. It catches typos too.</li>
+          <li><b>Add a chat.</b> Export it from WhatsApp (group → ⋮ → More → Export chat → Without media) and drop it in. Or use the extension on WhatsApp Web, which starts at your unread messages.</li>
+          <li><b>Click Catch up.</b> Gemini Nano reads it <b>on your laptop</b> and sorts out:
+            <ul>
+              <li><b>Needs you</b>: questions and requests aimed at you</li>
+              <li><b>Dates</b>: every deadline, on a calendar. Tap a day to see what's due.</li>
+              <li><b>Group asks</b>: open questions to everyone (answered ones are greyed out)</li>
+              <li><b>Decisions</b>: what the group settled on</li>
+            </ul>
+          </li>
+          <li><b>Tick things off</b> with "Mark done". If you want, let Gemini draft replies. Names are masked and you see exactly what's sent.</li>
+        </ol>
+        <h3>What the icons mean</h3>
+        <div id="helpLegend" class="legend big"></div>
+        <h3>Privacy</h3>
+        <p class="hint">Your chat is read in this tab and deleted from memory once it's analyzed. CatchUp only ever saves a scrambled chat ID and a time, so it knows where you left off. It never sends messages for you.</p>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

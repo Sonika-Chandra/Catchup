@@ -1,0 +1,44 @@
+{
+  "manifest_version": 3,
+  "name": "CatchUp Bridge (read-only)",
+  "version": "1.0.0",
+  "description": "Reads the WhatsApp Web chat you have open and hands it to CatchUp. Never sends, clicks or types anything.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://localhost:5173/*",
+    "https://*.web.app/*",
+    "https://*.firebaseapp.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "CatchUp",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "whatsapp-reader.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://localhost:5173/*",
+        "https://*.web.app/*",
+        "https://*.firebaseapp.com/*"
+      ],
+      "js": [
+        "catchup-bridge.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
