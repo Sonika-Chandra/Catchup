@@ -1,6 +1,6 @@
 # Devpost submission notes
 
-## Text description (paste into Devpost, then put it in your own words)
+## Text description 
 
 **Inspiration.** College group chats move fast. Miss a day and there are 300 messages. Somewhere in there is a deadline, a question aimed at you (with your name misspelt), and a decision the group made without you. Pasting the whole chat into a cloud AI means sending your friends' messages and phone numbers to a server.
 
